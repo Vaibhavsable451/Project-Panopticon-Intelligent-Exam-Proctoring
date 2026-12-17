@@ -4,11 +4,24 @@ from pathlib import Path
 import httpx
 import streamlit as st
 from dotenv import load_dotenv
+from streamlit.errors import StreamlitSecretNotFoundError
 
 load_dotenv(Path(__file__).with_name(".env"))
 
 DEFAULT_API_URL = "http://127.0.0.1:8000"
-API_URL = os.getenv("PANOPTICON_API_URL", DEFAULT_API_URL).rstrip("/")
+
+
+def get_api_url() -> str:
+    api_url = os.getenv("PANOPTICON_API_URL")
+    if not api_url:
+        try:
+            api_url = st.secrets.get("PANOPTICON_API_URL")
+        except StreamlitSecretNotFoundError:
+            api_url = None
+    return (api_url or DEFAULT_API_URL).rstrip("/")
+
+
+API_URL = get_api_url()
 
 st.set_page_config(page_title="Panopticon Notebook Assistant", page_icon="🛡️")
 st.title("🛡️ Project Panopticon Assistant")
@@ -50,7 +63,16 @@ if question:
                     pass
                 st.error(f"Assistant API returned HTTP {error.response.status_code}: {detail}")
             except httpx.RequestError as error:
-                st.error(f"Could not reach the assistant API at {API_URL}: {error}")
+                if API_URL.startswith(
+                    ("http://127.0.0.1", "http://localhost", "http://[::1]")
+                ):
+                    st.error(
+                        "The API URL points to the Streamlit host itself. Deploy "
+                        "FastAPI separately, then set PANOPTICON_API_URL in "
+                        "Streamlit Secrets to its public HTTPS URL."
+                    )
+                else:
+                    st.error(f"Could not reach the assistant API: {error}")
             else:
                 answer = result["answer"]
                 st.markdown(answer)

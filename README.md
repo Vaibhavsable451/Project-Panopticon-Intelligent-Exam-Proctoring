@@ -167,6 +167,18 @@ Optional environment settings are `GROQ_MODEL` (defaults to
 notebook), and `PANOPTICON_API_URL` (defaults to `http://127.0.0.1:8000`).
 The API health check is available at `/health`.
 
+For Streamlit Community Cloud, deploy the FastAPI backend as a separate web
+service. Set `GROQ_API_KEY` in that backend service's environment, then add the
+backend's public URL in the Streamlit app's **Settings → Secrets**:
+
+```toml
+PANOPTICON_API_URL = "https://your-public-api-host"
+```
+
+Confirm `https://your-public-api-host/health` responds before testing the chat.
+The local `127.0.0.1` default only works when both services run on the same
+machine; it does not point from Streamlit Cloud to your development computer.
+
 ### 📂 Project structure
 
 ```
