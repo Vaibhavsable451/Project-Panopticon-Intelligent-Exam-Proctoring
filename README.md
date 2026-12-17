@@ -179,6 +179,11 @@ Confirm `https://your-public-api-host/health` responds before testing the chat.
 The local `127.0.0.1` default only works when both services run on the same
 machine; it does not point from Streamlit Cloud to your development computer.
 
+For Render, connect this GitHub repository and create a Blueprint from
+`render.yaml`. Set the newly rotated `GROQ_API_KEY` when prompted, deploy, and
+copy the service's HTTPS URL into `PANOPTICON_API_URL` in Streamlit Secrets.
+The free service may sleep when idle, so the first request can take longer.
+
 ### 📂 Project structure
 
 ```
@@ -187,6 +192,7 @@ project-panopticon/
 ├── api.py                        # FastAPI + Groq Chat Completions
 ├── app.py                        # Streamlit frontend
 ├── rag.py                        # Notebook source retrieval + context budget
+├── render.yaml                   # Render FastAPI service configuration
 ├── requirements.txt
 ├── tests/
 │   └── test_rag.py
