@@ -57,7 +57,7 @@ async def ask(request: AskRequest) -> AskResponse:
     if not api_key:
         raise HTTPException(
             status_code=503,
-            detail="GROQ_API_KEY is not configured on the API server",
+            detail="GROQ_API_KEY is not configured for the assistant",
         )
 
     try:

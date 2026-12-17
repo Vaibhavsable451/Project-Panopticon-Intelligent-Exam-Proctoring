@@ -140,11 +140,13 @@ jupyter notebook Project_Panopticon.ipynb
 
 ### 💬 Notebook-grounded assistant
 
-The Streamlit frontend sends questions to a FastAPI backend. The backend retrieves
-relevant source cells from `Project_Panopticon.ipynb` and calls Groq's
-OpenAI-compatible Chat Completions API using `openai/gpt-oss-120b`. Retrieved
-notebook context is capped at an estimated 6,000 tokens; the estimate uses four
-characters per token, so it is a budget estimate rather than tokenizer output.
+The Streamlit app retrieves relevant source cells from
+`Project_Panopticon.ipynb` and calls Groq directly by default, so Streamlit Cloud
+does not need to reach a localhost FastAPI server. If `PANOPTICON_API_URL` is
+configured with a public API URL, the frontend uses that FastAPI service instead.
+Retrieved notebook context is capped at an estimated 6,000 tokens; the estimate
+uses four characters per token, so it is a budget estimate rather than tokenizer
+output.
 
 Set `GROQ_API_KEY` in the local `.env` file (copy `.env.example` if needed).
 The `.env` file is ignored by Git; never commit your actual key.
@@ -152,37 +154,28 @@ The `.env` file is ignored by Git; never commit your actual key.
 ```powershell
 Copy-Item .env.example .env
 # Edit .env and set GROQ_API_KEY to your Groq API key
-uvicorn api:app --reload
-```
-
-In another terminal, launch the frontend:
-
-```powershell
 streamlit run app.py
 ```
 
 Optional environment settings are `GROQ_MODEL` (defaults to
 `openai/gpt-oss-120b`), `GROQ_BASE_URL` (defaults to
 `https://api.groq.com/openai/v1`), `NOTEBOOK_PATH` (defaults to the project
-notebook), and `PANOPTICON_API_URL` (defaults to `http://127.0.0.1:8000`).
-The API health check is available at `/health`.
+notebook), and `PANOPTICON_API_URL` (an optional FastAPI service URL).
 
-For Streamlit Community Cloud, deploy the FastAPI backend as a separate web
-service. Set `GROQ_API_KEY` in that backend service's environment, then add the
-backend's public URL in the Streamlit app's **Settings → Secrets**:
+For Streamlit Community Cloud, open the app's **Settings → Secrets** and set:
 
 ```toml
-PANOPTICON_API_URL = "https://your-public-api-host"
+GROQ_API_KEY = "your-new-groq-api-key"
+GROQ_MODEL = "openai/gpt-oss-120b"
 ```
 
-Confirm `https://your-public-api-host/health` responds before testing the chat.
-The local `127.0.0.1` default only works when both services run on the same
-machine; it does not point from Streamlit Cloud to your development computer.
+No separate FastAPI deployment is required in this mode. If you choose to use a
+separately hosted FastAPI service, also set `PANOPTICON_API_URL` to its public
+HTTPS base URL in Streamlit Secrets; do not set it to `127.0.0.1`.
 
-For Render, connect this GitHub repository and create a Blueprint from
-`render.yaml`. Set the newly rotated `GROQ_API_KEY` when prompted, deploy, and
-copy the service's HTTPS URL into `PANOPTICON_API_URL` in Streamlit Secrets.
-The free service may sleep when idle, so the first request can take longer.
+The optional FastAPI backend can be deployed on Render using `render.yaml`.
+Set `GROQ_API_KEY` in the Render service environment and check its `/health`
+endpoint after deployment.
 
 ### 📂 Project structure
 
