@@ -128,21 +128,56 @@ PR-AUC: **0.913** (validation) and **0.961** (test).
 
 ```bash
 # 1. Clone and enter the project
-git clone <your-repo-url>
-cd project-panopticon
+git clone https://github.com/Vaibhavsable451/Project-Panopticon-Intelligent-Exam-Proctoring.git
+cd Project-Panopticon-Intelligent-Exam-Proctoring
 
 # 2. Install dependencies
-pip install numpy pandas matplotlib scikit-learn jupyter
+pip install -r requirements.txt
 
-# 3. Run the notebook top to bottom
+# 3. Run the notebook top to bottom (optional)
 jupyter notebook Project_Panopticon.ipynb
 ```
+
+### 💬 Notebook-grounded assistant
+
+The Streamlit frontend sends questions to a FastAPI backend. The backend retrieves
+relevant source cells from `Project_Panopticon.ipynb` and calls Groq's
+OpenAI-compatible Chat Completions API using `openai/gpt-oss-120b`. Retrieved
+notebook context is capped at an estimated 6,000 tokens; the estimate uses four
+characters per token, so it is a budget estimate rather than tokenizer output.
+
+Set `GROQ_API_KEY` in the local `.env` file (copy `.env.example` if needed).
+The `.env` file is ignored by Git; never commit your actual key.
+
+```powershell
+Copy-Item .env.example .env
+# Edit .env and set GROQ_API_KEY to your Groq API key
+uvicorn api:app --reload
+```
+
+In another terminal, launch the frontend:
+
+```powershell
+streamlit run app.py
+```
+
+Optional environment settings are `GROQ_MODEL` (defaults to
+`openai/gpt-oss-120b`), `GROQ_BASE_URL` (defaults to
+`https://api.groq.com/openai/v1`), `NOTEBOOK_PATH` (defaults to the project
+notebook), and `PANOPTICON_API_URL` (defaults to `http://127.0.0.1:8000`).
+The API health check is available at `/health`.
 
 ### 📂 Project structure
 
 ```
 project-panopticon/
-├── Project_Panopticon.ipynb      # The single deliverable
+├── Project_Panopticon.ipynb      # Notebook-based ML pipeline
+├── api.py                        # FastAPI + Groq Chat Completions
+├── app.py                        # Streamlit frontend
+├── rag.py                        # Notebook source retrieval + context budget
+├── requirements.txt
+├── tests/
+│   └── test_rag.py
 ├── README.md
 ├── images/                       # Plots shown in this README
 ├── precision_recall_curve.png    # Saved by the notebook
@@ -173,7 +208,7 @@ If these files are missing, the notebook **simulates** realistic data with the s
 
 ## 🧰 Tech Stack
 
-`Python` · `pandas` · `NumPy` · `Matplotlib` · `scikit-learn (HistGradientBoostingClassifier)`
+`Python` · `pandas` · `NumPy` · `Matplotlib` · `scikit-learn` · `FastAPI` · `Streamlit` · `Groq`
 
 ---
 
